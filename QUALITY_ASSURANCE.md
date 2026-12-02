@@ -9,7 +9,7 @@ The Android CI workflow runs:
 1. JVM unit tests: `gradle :app:testDebugUnitTest`
 2. Debug APK assembly: `gradle :app:assembleDebug`
 3. Release configuration validation and release assembly using an HTTPS API URL.
-4. Compose instrumentation tests on an Android API 35 emulator: `gradle :app:connectedDebugAndroidTest`
+4. Compose instrumentation tests on Android API 29 and API 35 emulators: `gradle :app:connectedDebugAndroidTest`
 5. Versioned debug APK upload as a GitHub Actions artifact.
 
 The JVM suite covers API error parsing, cookie host/path scoping, cookie expiry and clearing, repository request contracts, authentication request payloads, role-specific customer/provider/admin API routes, authorization failures, and offline-to-online retry behavior.
