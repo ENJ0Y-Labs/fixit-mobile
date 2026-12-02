@@ -4,7 +4,7 @@ The Android app has a Retrofit/OkHttp client mapped to the proposed FixIt v1 end
 
 ## API base URL
 
-The frontend contract documents http://localhost:3000/api/v1 for local development. Android emulators reach the host machine through 10.0.2.2, so the default is http://10.0.2.2:3000/api/v1/.
+The frontend contract documents http://localhost:8000/api/v1 for local development. Android emulators reach the host machine through 10.0.2.2, so the default is http://10.0.2.2:8000/api/v1/.
 
 Override this with a Gradle property or environment variable named FIXIT_API_BASE_URL. For example, put FIXIT_API_BASE_URL=https://your-api-host.example/api/v1/ in your user-level Gradle properties. Do not commit private values. Use HTTPS for deployed environments.
 
