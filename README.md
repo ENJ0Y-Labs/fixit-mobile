@@ -114,7 +114,7 @@ On Windows PowerShell, run the same Gradle tasks using `gradle :app:assembleDebu
 
 ## Backend integration boundary
 
-The routes in the frontend repository are proposed contracts, not a deployed API or OpenAPI schema. The mobile transport and repositories map to those proposed routes, but existing Compose screens remain on demo fixtures until each screen is migrated and verified against a running service. The default emulator URL is a local development target, not a deployed backend. Cookie expiry, request/response fields, money units, pagination, upload rules, and admin permissions must remain aligned with the backend contract. The transport now uses the backend's `fixit_csrf` cookie to populate `X-CSRF-Token` on mutations; the Compose screens still need a separate remote-data migration.
+The FastAPI backend is implemented in [fixit-backend](https://github.com/ENJ0Y-Labs/fixit-backend), and the mobile transport uses its session cookie and CSRF contract. A production API URL has not been assumed or committed. Existing Compose screens remain on demo fixtures until each screen is migrated and verified against the running service. Cookie expiry, request/response fields, money units, pagination, upload rules, and admin permissions must remain aligned with the backend contract. Release builds now require an explicit HTTPS API base URL; see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 The frontend engineering guide excludes customer/provider messaging and inboxes, so those workflows remain excluded from mobile.
 
