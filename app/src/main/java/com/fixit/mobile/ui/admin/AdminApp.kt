@@ -53,6 +53,7 @@ fun AdminApp(onLogout: () -> Unit) {
     AdminWorkspace(onLogout = onLogout)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AdminWorkspace(onLogout: () -> Unit) {
     var page by remember { mutableStateOf("Dashboard") }
