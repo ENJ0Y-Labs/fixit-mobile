@@ -4,6 +4,9 @@ Native Android application for the FixIt marketplace, built with Kotlin and Jetp
 
 ## Current status
 
+- Current app version: `0.6.1` (versionCode `601`).
+- Phase 9 quality checks: JVM tests cover session-cookie host/path scoping, expiry handling, and explicit session clearing. CI runs `gradle :app:testDebugUnitTest :app:assembleDebug` and publishes the versioned debug APK artifact.
+
 - Phase 1: Android project foundation and role-separated workspace navigation.
 - Phase 2: Shared native design system and reusable Compose components.
 - Phase 3: Native customer marketplace and customer workflows, using isolated local demonstration data.
