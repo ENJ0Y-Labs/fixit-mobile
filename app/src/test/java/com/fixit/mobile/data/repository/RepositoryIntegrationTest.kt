@@ -167,17 +167,21 @@ class RepositoryIntegrationTest {
 
     @Test
     fun networkFailureCanRecoverOnTheNextRequest() = runBlocking {
-        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
         server.enqueue(jsonResponse("""{"data":{"items":[]}}"""))
         val repository = CustomerRepository(api)
 
         val offline = repository.categories()
+        val failedRequest = server.takeRequest()
         val reconnected = repository.categories()
+        val recoveredRequest = server.takeRequest()
 
         assertTrue(offline is ApiResult.Failure)
         assertEquals("NETWORK_ERROR", (offline as ApiResult.Failure).error.code)
+        assertEquals("/api/v1/public/categories", failedRequest.path)
         assertTrue(reconnected is ApiResult.Success)
-        assertEquals("/api/v1/public/categories", server.takeRequest().path)
+        assertEquals("/api/v1/public/categories", recoveredRequest.path)
+        assertEquals(2, server.requestCount)
     }
 
     private fun jsonResponse(body: String, status: Int = 200) = MockResponse()
