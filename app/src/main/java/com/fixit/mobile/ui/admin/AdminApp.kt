@@ -28,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.fixit.mobile.ui.components.*
-import com.fixit.mobile.ui.model.Workspace
 import com.fixit.mobile.ui.theme.*
 
 private val adminSections = listOf(
@@ -51,11 +50,11 @@ private fun sectionIcon(label: String) = when (label) {
 
 @Composable
 fun AdminApp(onLogout: () -> Unit) {
-    AdminWorkspace(onWorkspaceChange = {}, onLogout = onLogout)
+    AdminWorkspace(onLogout = onLogout)
 }
 
 @Composable
-private fun AdminWorkspace(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
+private fun AdminWorkspace(onLogout: () -> Unit) {
     var page by remember { mutableStateOf("Dashboard") }
     var moreOpen by remember { mutableStateOf(false) }
     var confirmTitle by remember { mutableStateOf("") }

@@ -68,7 +68,6 @@ import com.fixit.mobile.ui.components.FixItSecondaryButton
 import com.fixit.mobile.ui.components.FixItStatusBadge
 import com.fixit.mobile.ui.components.FixItTextField
 import com.fixit.mobile.ui.components.FixItTopAppBar
-import com.fixit.mobile.ui.model.Workspace
 import com.fixit.mobile.ui.theme.FixItInk
 import com.fixit.mobile.ui.theme.FixItMuted
 import com.fixit.mobile.ui.theme.FixItPrimary
@@ -77,7 +76,7 @@ import com.fixit.mobile.ui.theme.FixItSurface
 private val mainTabs = listOf("Home", "Search", "My Jobs", "Account")
 
 @Composable
-fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
+fun CustomerApp(onLogout: () -> Unit) {
     val jobs = remember { mutableStateListOf<CustomerJob>().apply { addAll(CustomerDemoData.jobs) } }
     var page by remember { mutableStateOf("Home") }
     var query by remember { mutableStateOf("") }
@@ -90,7 +89,6 @@ fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
     var selectedProvider by remember { mutableStateOf<CustomerProvider?>(null) }
     var selectedJobId by remember { mutableStateOf<String?>(null) }
     var showCancelDialog by remember { mutableStateOf(false) }
-    var showWorkspaceMenu by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
 
     val selectedJob = jobs.firstOrNull { it.id == selectedJobId }
@@ -121,7 +119,7 @@ fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
                     }) { Icon(Icons.Default.ArrowBack, contentDescription = "Go back") }
                 },
                 actions = {
-                    BoxMenu(showWorkspaceMenu, { showWorkspaceMenu = it }, onLogout)
+                    IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Sign out") }
                 }
             )
         },
@@ -228,11 +226,6 @@ fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
             dismissButton = { TextButton(onClick = { showCancelDialog = false }) { Text("Keep job") } }
         )
     }
-}
-
-@Composable
-private fun BoxMenu(expanded: Boolean, onExpanded: (Boolean) -> Unit, onLogout: () -> Unit) {
-    IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Sign out") }
 }
 
 @Composable

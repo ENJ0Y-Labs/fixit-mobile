@@ -149,7 +149,7 @@ fun AuthScreen(repository: AuthRepository, initialMessage: String? = null, onAut
                     busy = false
                 }
                 if (mode == AuthMode.LOGIN) {
-                    TextButton(onClick = { mode = AuthMode.REGISTER; errorMessage = ""; notice = "" }, enabled = !busy) { Text("Create a customer or provider account") }
+                    TextButton(onClick = { mode = AuthMode.REGISTER; role = "customer"; errorMessage = ""; notice = "" }, enabled = !busy) { Text("Create a customer or provider account") }
                     TextButton(onClick = { mode = AuthMode.FORGOT; errorMessage = ""; notice = "" }, enabled = !busy) { Text("Forgot password?") }
                     TextButton(onClick = { mode = AuthMode.VERIFY; errorMessage = ""; notice = "" }, enabled = !busy) { Text("Verify email") }
                 } else {
