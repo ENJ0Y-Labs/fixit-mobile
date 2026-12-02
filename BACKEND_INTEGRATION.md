@@ -40,6 +40,7 @@ The backend now implements these role-scoped notification routes:
 
 - `GET /customer/me/notifications` and `PATCH /customer/me/notifications/{id}`
 - `GET /provider/me/notifications` and `PATCH /provider/me/notifications/{id}`
+- `GET /admin/me/notifications` and `PATCH /admin/me/notifications/{id}`
 
 The notification payload includes `items`, `unreadCount`, `read`, `createdAt`, and an `emailStatus` field. Current events are new bid, accepted bid, job completed, and new review. Email delivery is through Mailgun; in-app notifications persist independently of email delivery.
 
