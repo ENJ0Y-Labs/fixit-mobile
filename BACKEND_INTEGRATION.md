@@ -32,3 +32,17 @@ The repositories are ready for ViewModels and screens to consume, but existing C
 ## Verification
 
 Run ./gradlew testDebugUnitTest and ./gradlew assembleDebug. Then verify authentication, customer jobs/bids/payments/reviews, provider profile/services/availability/bids/progress/earnings, admin operations, pagination, and uploads against a service implementing the proposed contract.
+
+
+## Phase 8: notifications and uploads
+
+The backend now implements these role-scoped notification routes:
+
+- `GET /customer/me/notifications` and `PATCH /customer/me/notifications/{id}`
+- `GET /provider/me/notifications` and `PATCH /provider/me/notifications/{id}`
+
+The notification payload includes `items`, `unreadCount`, `read`, `createdAt`, and an `emailStatus` field. Current events are new bid, accepted bid, job completed, and new review. Email delivery is through Mailgun; in-app notifications persist independently of email delivery.
+
+Multipart uploads use `POST /uploads` with parts `file`, `purpose`, and optional `jobId`. Supported purposes are `PROFILE_IMAGE`, `PROVIDER_DOCUMENT`, and `JOB_IMAGE`. The backend validates file signatures and enforces a 10 MiB limit and ownership rules. Private file retrieval uses `GET /uploads/{id}`; the public image route is restricted to a provider's currently selected active avatar. Use the Retrofit upload method with the file part named `file`, a `purpose` request body, and optional `jobId` request body. Keep private document downloads authenticated and do not cache them publicly.
+
+These API declarations do not migrate the existing Compose screens from local demo state. Screen/ViewModel integration, upload progress, previews, notification empty/loading/error states, and end-to-end validation remain separate UI work. Backend storage currently uses a private local filesystem path; deployments must mount durable shared storage at the configured path.
