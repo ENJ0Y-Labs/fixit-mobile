@@ -89,6 +89,22 @@ class RepositoryIntegrationTest {
     }
 
     @Test
+    fun passwordRecoveryAndVerificationUseTheDocumentedTokenRoutes() = runBlocking {
+        repeat(4) { server.enqueue(jsonResponse("""{"data":{"message":"accepted"}}""")) }
+        val repository = AuthRepository(api)
+
+        assertTrue(repository.forgotPassword("ada@example.com") is ApiResult.Success)
+        assertTrue(repository.resetPassword("reset-token", "a-very-long-password") is ApiResult.Success)
+        assertTrue(repository.requestVerification("ada@example.com") is ApiResult.Success)
+        assertTrue(repository.confirmVerification("verification-token") is ApiResult.Success)
+
+        assertEquals("/api/v1/auth/password/forgot", server.takeRequest().path)
+        assertEquals("/api/v1/auth/password/reset", server.takeRequest().path)
+        assertEquals("/api/v1/auth/verification/request", server.takeRequest().path)
+        assertEquals("/api/v1/auth/verification/confirm", server.takeRequest().path)
+    }
+
+    @Test
     fun customerJobsPreservePaginationQueryParameters() = runBlocking {
         server.enqueue(jsonResponse("""{"data":{"items":[],"nextCursor":null}}"""))
 
@@ -128,6 +144,9 @@ class RepositoryIntegrationTest {
         val request = server.takeRequest()
         assertEquals("POST", request.method)
         assertEquals("/api/v1/admin/verifications/provider-4/decision", request.path)
+        val sent = com.google.gson.JsonParser.parseString(request.body.readUtf8()).asJsonObject
+        assertEquals("APPROVED", sent.get("decision").asString)
+        assertEquals("Identity reviewed", sent.get("reason").asString)
     }
 
     @Test
