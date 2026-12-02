@@ -29,6 +29,33 @@ interface FixItApi {
     @Streaming @GET("public/uploads/{id}") suspend fun downloadPublicProfileImage(@Path("id") id: String): Response<ResponseBody>
     @GET("admin/providers/{providerId}/documents") suspend fun adminProviderDocuments(@Path("providerId") providerId: String): Response<JsonObject>
 
+    // Admin operations. Paths and verbs match fixit-backend/ADMIN_API.md.
+    @GET("admin/dashboard") suspend fun adminDashboard(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @GET("admin/customers") suspend fun adminCustomers(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @GET("admin/customers/{id}") suspend fun adminCustomer(@Path("id") id: String): Response<JsonObject>
+    @PATCH("admin/customers/{id}") suspend fun updateAdminCustomer(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("admin/providers") suspend fun adminProviders(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @GET("admin/providers/{id}") suspend fun adminProvider(@Path("id") id: String): Response<JsonObject>
+    @PATCH("admin/providers/{id}") suspend fun updateAdminProvider(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("admin/verifications") suspend fun adminVerifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @POST("admin/verifications/{id}/decision") suspend fun decideVerification(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("admin/jobs") suspend fun adminJobs(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @GET("admin/jobs/{id}") suspend fun adminJob(@Path("id") id: String): Response<JsonObject>
+    @PATCH("admin/jobs/{id}") suspend fun updateAdminJob(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("admin/disputes") suspend fun adminDisputes(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @GET("admin/disputes/{id}") suspend fun adminDispute(@Path("id") id: String): Response<JsonObject>
+    @PATCH("admin/disputes/{id}") suspend fun updateAdminDispute(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("admin/support-cases") suspend fun adminSupportCases(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @POST("admin/support-cases/{id}/messages") suspend fun replyToSupportCase(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("admin/categories") suspend fun adminCategories(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @POST("admin/categories") suspend fun createAdminCategory(@Body body: JsonObject): Response<JsonObject>
+    @PATCH("admin/categories/{id}") suspend fun updateAdminCategory(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @DELETE("admin/categories/{id}") suspend fun deleteAdminCategory(@Path("id") id: String): Response<JsonObject>
+    @GET("admin/analytics") suspend fun adminAnalytics(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @GET("admin/settings") suspend fun adminSettings(): Response<JsonObject>
+    @PATCH("admin/settings") suspend fun updateAdminSettings(@Body body: JsonObject): Response<JsonObject>
+    @GET("admin/audit-events") suspend fun adminAuditEvents(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+
     // Authentication
     @POST("auth/register") suspend fun register(@Body body: JsonObject): Response<JsonObject>
     @POST("auth/login") suspend fun login(@Body body: JsonObject): Response<JsonObject>
