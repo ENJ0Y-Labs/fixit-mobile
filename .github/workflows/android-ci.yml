@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main, "conversion/**"]
+    branches: [main, "conversion/**", "feat/**", "fix/**"]
   pull_request:
     branches: [main]
 
@@ -21,6 +21,7 @@ jobs:
       - name: Run unit tests and assemble debug APK
         run: gradle :app:testDebugUnitTest :app:assembleDebug
       - name: Rename debug APK with app version
+        id: version
         shell: bash
         run: |
           VERSION_NAME="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)"
@@ -29,10 +30,11 @@ jobs:
             exit 1
           fi
           cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/apk/debug/fixit-mobile-v${VERSION_NAME}.apk"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
       - name: Upload versioned debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: fixit-mobile-v0.5.0
-          path: app/build/outputs/apk/debug/fixit-mobile-v0.5.0.apk
+          name: fixit-mobile-v${{ steps.version.outputs.version_name }}
+          path: app/build/outputs/apk/debug/fixit-mobile-v${{ steps.version.outputs.version_name }}.apk
           if-no-files-found: error
           retention-days: 14
