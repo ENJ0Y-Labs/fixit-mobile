@@ -31,13 +31,33 @@ class InMemorySessionCookieJar : CookieJar {
         cookies.entries.removeAll { it.value.expiresAt <= System.currentTimeMillis() }
         return cookies.values.filter { it.matches(url) }
     }
+    @Synchronized fun csrfToken(url: HttpUrl): String? =
+        cookies.values.firstOrNull { it.name == "fixit_csrf" && it.matches(url) }?.value
+
     @Synchronized fun clear() = cookies.clear()
+}
+
+class CsrfHeaderInterceptor(
+    private val sessionCookieJar: InMemorySessionCookieJar
+) : okhttp3.Interceptor {
+    override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+        val request = chain.request()
+        if (request.method in setOf("GET", "HEAD", "OPTIONS")) {
+            return chain.proceed(request)
+        }
+        val token = sessionCookieJar.csrfToken(request.url)
+        val protectedRequest = if (token.isNullOrBlank()) request else {
+            request.newBuilder().header("X-CSRF-Token", token).build()
+        }
+        return chain.proceed(protectedRequest)
+    }
 }
 
 object FixItNetwork {
     val sessionCookieJar = InMemorySessionCookieJar()
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder().cookieJar(sessionCookieJar)
+            .addInterceptor(CsrfHeaderInterceptor(sessionCookieJar))
             .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true).build()
