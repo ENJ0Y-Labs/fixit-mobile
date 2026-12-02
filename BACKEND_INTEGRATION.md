@@ -21,7 +21,7 @@ Override this with a Gradle property or environment variable named FIXIT_API_BAS
 
 ## Contract gaps
 
-These routes remain proposals, not a deployed OpenAPI contract. Backend owners must confirm exact payload fields, response envelopes, status enums, pagination, money units, upload field names/limits, cookie expiry, CSRF protection, and admin authorization.
+The backend now implements the role-scoped API routes in the backend repository. The exact production deployment URL is configured at build time; keep payload fields, response envelopes, status enums, pagination, money units, upload field names/limits, cookie expiry, CSRF protection, and admin authorization aligned with the backend's published API contract.
 
 The frontend engineering guide excludes customer/provider messaging and inbox UI. Messaging has therefore not been added to the mobile app even though message routes appear in the proposed catalogue. That product rule must be explicitly changed before implementation.
 
