@@ -13,8 +13,8 @@ android {
         applicationId = "com.fixit.mobile"
         minSdk = 26
         targetSdk = 36
-        versionCode = 601
-        versionName = "0.6.1"
+        versionCode = 602
+        versionName = "0.6.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"" + fixitApiBaseUrl.get() + "\"")
     }

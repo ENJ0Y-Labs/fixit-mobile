@@ -29,6 +29,24 @@ class SessionCookieJarSecurityTest {
     }
 
     @Test
+    fun csrfTokenIsScopedToTheApiHostAndPath() {
+        val jar = InMemorySessionCookieJar()
+        val csrf = Cookie.Builder()
+            .name("fixit_csrf")
+            .value("csrf-token")
+            .domain("api.example.test")
+            .path("/api/v1/")
+            .secure()
+            .build()
+
+        jar.saveFromResponse(apiUrl, listOf(csrf))
+
+        assertEquals("csrf-token", jar.csrfToken(apiUrl))
+        assertEquals(null, jar.csrfToken("https://attacker.example/api/v1/".toHttpUrl()))
+        assertEquals(null, jar.csrfToken("https://api.example.test/".toHttpUrl()))
+    }
+
+    @Test
     fun expiredSessionCookieIsNotRetained() {
         val jar = InMemorySessionCookieJar()
         val expired = Cookie.Builder()
