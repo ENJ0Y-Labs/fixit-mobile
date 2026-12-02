@@ -177,7 +177,7 @@ class RepositoryIntegrationTest {
         assertTrue(offline is ApiResult.Failure)
         assertEquals("NETWORK_ERROR", (offline as ApiResult.Failure).error.code)
         assertTrue(reconnected is ApiResult.Success)
-        assertEquals(2, server.requestCount)
+        assertEquals("/api/v1/public/categories", server.takeRequest().path)
     }
 
     private fun jsonResponse(body: String, status: Int = 200) = MockResponse()
