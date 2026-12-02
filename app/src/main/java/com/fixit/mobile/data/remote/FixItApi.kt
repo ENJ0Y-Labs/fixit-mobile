@@ -83,6 +83,8 @@ interface FixItApi {
     @GET("provider/me/dashboard") suspend fun providerDashboard(): Response<JsonObject>
 
     // Admin
+    @GET("admin/me/notifications") suspend fun adminNotifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @PATCH("admin/me/notifications/{id}") suspend fun updateAdminNotification(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
     @GET("admin/dashboard") suspend fun adminDashboard(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
     @GET("admin/customers") suspend fun adminCustomers(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
     @GET("admin/customers/{id}") suspend fun adminCustomer(@Path("id") id: String): Response<JsonObject>
