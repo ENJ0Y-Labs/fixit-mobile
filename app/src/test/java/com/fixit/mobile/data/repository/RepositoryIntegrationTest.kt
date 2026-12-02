@@ -4,6 +4,7 @@ import com.fixit.mobile.data.remote.ApiResult
 import com.fixit.mobile.data.remote.FixItApi
 import com.google.gson.JsonObject
 import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.SocketPolicy
@@ -26,6 +27,7 @@ class RepositoryIntegrationTest {
         server.start()
         api = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
+            .client(OkHttpClient.Builder().retryOnConnectionFailure(false).build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(FixItApi::class.java)
