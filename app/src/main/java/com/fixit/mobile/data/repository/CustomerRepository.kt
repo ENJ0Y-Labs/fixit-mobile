@@ -5,7 +5,8 @@ import com.fixit.mobile.data.remote.FixItNetwork
 import com.fixit.mobile.data.remote.apiCall
 import com.google.gson.JsonObject
 
-class CustomerRepository(private val api: FixItApi = FixItNetwork.api) {
+class CustomerRepository(private val apiOverride: FixItApi? = null) {
+    private val api get() = apiOverride ?: FixItNetwork.api
     suspend fun profile() = apiCall { api.customerProfile() }
     suspend fun updateProfile(body: JsonObject) = apiCall { api.updateCustomerProfile(body) }
     suspend fun categories(query: Map<String, String> = emptyMap()) = apiCall { api.publicCategories(query) }
