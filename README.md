@@ -9,7 +9,7 @@ Native Android application for the FixIt marketplace, built with Kotlin and Jetp
 - Phase 3: Native customer marketplace and customer workflows, using isolated local demonstration data.
 - Phase 4: Native provider dashboard, profile, services, availability, job discovery, quotes, accepted-job progress, earnings, reviews and settings.
 - Phase 5: Native admin dashboard, customer/provider directories, verification queue, job oversight, disputes/support, categories, analytics, settings and read-only admin account.
-- Phase 6 foundation: Retrofit/OkHttp transport, route declarations, auth/customer/provider/admin repositories, cookie handling, timeout configuration, and normalized API errors. See [BACKEND_INTEGRATION.md](./BACKEND_INTEGRATION.md).
+- Phase 6 foundation: Retrofit/OkHttp transport, route declarations, auth/customer/provider/admin repositories, cookie handling, timeout configuration, and normalized API errors. Phase 8 adds notification read/feed and multipart upload/download route declarations. See [BACKEND_INTEGRATION.md](./BACKEND_INTEGRATION.md).
 
 The customer, provider and admin workspaces still use local demonstration records. The Phase 6 repositories are available, but the Compose screens have not yet been migrated to remote data. Provider messaging is excluded because the source frontend's root engineering guide explicitly excludes in-app chat and inbox workflows for both customers and providers.
 
@@ -110,3 +110,8 @@ On Windows PowerShell, run the same Gradle tasks using `gradle :app:assembleDebu
 The routes in the frontend repository are proposed contracts, not a deployed API or OpenAPI schema. The mobile transport and repositories map to those proposed routes, but existing Compose screens remain on demo fixtures until each screen is migrated and verified against a running service. The default emulator URL is a local development target, not a deployed backend. Cookie expiry, CSRF behavior, request/response fields, money units, pagination, upload rules, and admin permissions still require backend confirmation.
 
 The frontend engineering guide excludes customer/provider messaging and inboxes, so those workflows remain excluded from mobile.
+
+
+## Phase 8 API contract
+
+The API interface now declares customer/provider notification feeds and read-state updates, multipart profile/document/job-image uploads, private upload downloads, and public provider avatar downloads. These are transport declarations only: Compose screens still use demo fixtures until dedicated ViewModels and screens are migrated and verified against a running backend. Provider documents and private job files must never be treated as public URLs. The app version for this phase is 0.6.0 (versionCode 600); CI names the APK artifact from `versionName`.
