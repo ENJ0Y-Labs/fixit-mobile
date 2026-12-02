@@ -1,8 +1,8 @@
 package com.fixit.mobile.data.remote
 
+import android.content.Context
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import com.fixit.mobile.BuildConfig
-import okhttp3.Cookie
-import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -17,24 +17,6 @@ object ApiConfig {
         (parsed.scheme == "http" || parsed.scheme == "https") &&
             !parsed.host.isNullOrBlank() && parsed.path.orEmpty().contains("/api/v1/")
     }.getOrDefault(false)
-}
-
-class InMemorySessionCookieJar : CookieJar {
-    private val cookies = mutableMapOf<String, Cookie>()
-    @Synchronized override fun saveFromResponse(url: HttpUrl, newCookies: List<Cookie>) {
-        newCookies.forEach { cookie ->
-            val key = cookie.domain + "|" + cookie.path + "|" + cookie.name
-            if (cookie.expiresAt <= System.currentTimeMillis()) cookies.remove(key) else cookies[key] = cookie
-        }
-    }
-    @Synchronized override fun loadForRequest(url: HttpUrl): List<Cookie> {
-        cookies.entries.removeAll { it.value.expiresAt <= System.currentTimeMillis() }
-        return cookies.values.filter { it.matches(url) }
-    }
-    @Synchronized fun csrfToken(url: HttpUrl): String? =
-        cookies.values.firstOrNull { it.name == "fixit_csrf" && it.matches(url) }?.value
-
-    @Synchronized fun clear() = cookies.clear()
 }
 
 class CsrfHeaderInterceptor(
@@ -54,10 +36,34 @@ class CsrfHeaderInterceptor(
 }
 
 object FixItNetwork {
-    val sessionCookieJar = InMemorySessionCookieJar()
+    @Volatile var onSessionExpired: (() -> Unit)? = null
+    @Volatile private var configuredCookieJar: InMemorySessionCookieJar? = null
+    val sessionCookieJar: InMemorySessionCookieJar
+        get() = configuredCookieJar ?: synchronized(this) {
+            configuredCookieJar ?: InMemorySessionCookieJar().also { configuredCookieJar = it }
+        }
+
+    fun initialize(context: Context) {
+        synchronized(this) {
+            if (configuredCookieJar == null) configuredCookieJar = InMemorySessionCookieJar(
+                EncryptedSessionCookieStorage(context), ApiConfig.baseUrl.toHttpUrl()
+            )
+        }
+    }
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder().cookieJar(sessionCookieJar)
             .addInterceptor(CsrfHeaderInterceptor(sessionCookieJar))
+            .addInterceptor { chain ->
+                val request = chain.request()
+                val isCredentialEntry = request.url.encodedPath.endsWith("/auth/login") ||
+                    request.url.encodedPath.endsWith("/auth/register")
+                val response = chain.proceed(request)
+                if (response.code == 401 && !isCredentialEntry) {
+                    sessionCookieJar.clear()
+                    onSessionExpired?.invoke()
+                }
+                response
+            }
             .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true).build()

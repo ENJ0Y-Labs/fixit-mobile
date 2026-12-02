@@ -18,9 +18,8 @@ class AuthRepository {
     }) }
     suspend fun currentUser() = apiCall { api.currentUser() }
     suspend fun logout(): ApiResult<JsonObject> {
-        val result = apiCall { api.logout() }
-        if (result is ApiResult.Success) FixItNetwork.sessionCookieJar.clear()
-        return result
+        return try { apiCall { api.logout() } }
+        finally { FixItNetwork.sessionCookieJar.clear() }
     }
     suspend fun forgotPassword(email: String) = apiCall { api.forgotPassword(JsonObject().apply { addProperty("email", email) }) }
     suspend fun resetPassword(token: String, password: String) = apiCall { api.resetPassword(JsonObject().apply {

@@ -20,7 +20,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.fixit.mobile.ui.components.*
-import com.fixit.mobile.ui.model.Workspace
 import com.fixit.mobile.ui.theme.FixItInk
 import com.fixit.mobile.ui.theme.FixItMuted
 import com.fixit.mobile.ui.theme.FixItPrimary
@@ -30,7 +29,7 @@ import java.util.Locale
 private val ngn = NumberFormat.getCurrencyInstance(Locale("en", "NG"))
 
 @Composable
-fun ProviderApp(onWorkspaceChange: (Workspace) -> Unit) {
+fun ProviderApp(onLogout: () -> Unit) {
     var page by remember { mutableStateOf("Dashboard") }
     var profileName by remember { mutableStateOf("Provider Demo") }
     var phone by remember { mutableStateOf("+234 800 000 0000") }
@@ -55,8 +54,7 @@ fun ProviderApp(onWorkspaceChange: (Workspace) -> Unit) {
                 title = if (selectedJob != null) "Job details" else page,
                 subtitle = "Provider workspace",
                 actions = {
-                    TextButton(onClick = { onWorkspaceChange(Workspace.CUSTOMER) }) { Text("Customer") }
-                    TextButton(onClick = { onWorkspaceChange(Workspace.ADMIN) }) { Text("Admin") }
+                    TextButton(onClick = onLogout) { Text("Sign out") }
                 }
             )
         },
