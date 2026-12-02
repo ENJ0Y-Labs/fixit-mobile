@@ -1,5 +1,7 @@
 package com.fixit.mobile.data.remote
 
+import android.content.Context
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import com.fixit.mobile.BuildConfig
 import okhttp3.Cookie
 import okhttp3.CookieJar
@@ -54,10 +56,27 @@ class CsrfHeaderInterceptor(
 }
 
 object FixItNetwork {
-    val sessionCookieJar = InMemorySessionCookieJar()
+    @Volatile private var configuredCookieJar: InMemorySessionCookieJar? = null
+    val sessionCookieJar: InMemorySessionCookieJar
+        get() = configuredCookieJar ?: synchronized(this) {
+            configuredCookieJar ?: InMemorySessionCookieJar().also { configuredCookieJar = it }
+        }
+
+    fun initialize(context: Context) {
+        synchronized(this) {
+            if (configuredCookieJar == null) configuredCookieJar = InMemorySessionCookieJar(
+                EncryptedSessionCookieStorage(context), ApiConfig.baseUrl.toHttpUrl()
+            )
+        }
+    }
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder().cookieJar(sessionCookieJar)
             .addInterceptor(CsrfHeaderInterceptor(sessionCookieJar))
+            .addInterceptor { chain ->
+                val response = chain.proceed(chain.request())
+                if (response.code == 401) sessionCookieJar.clear()
+                response
+            }
             .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true).build()

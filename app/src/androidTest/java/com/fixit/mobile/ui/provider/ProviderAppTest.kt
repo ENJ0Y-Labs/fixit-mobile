@@ -11,7 +11,7 @@ class ProviderAppTest {
     @get:Rule val composeRule = createComposeRule()
 
     @Test fun dashboardOpensAvailableJobsAndJobDetails() {
-        composeRule.setContent { ProviderApp(onWorkspaceChange = {}) }
+        composeRule.setContent { ProviderApp(onWorkspaceChange = {}, onLogout = {}) }
         composeRule.onNodeWithText("Available Jobs").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Repair leaking kitchen sink").assertIsDisplayed()
         composeRule.onNodeWithText("View job and quote").performClick()
@@ -19,7 +19,7 @@ class ProviderAppTest {
     }
 
     @Test fun acceptedJobsExposeProgressActions() {
-        composeRule.setContent { ProviderApp(onWorkspaceChange = {}) }
+        composeRule.setContent { ProviderApp(onWorkspaceChange = {}, onLogout = {}) }
         composeRule.onNodeWithText("My Jobs").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Start work").assertIsDisplayed()
     }

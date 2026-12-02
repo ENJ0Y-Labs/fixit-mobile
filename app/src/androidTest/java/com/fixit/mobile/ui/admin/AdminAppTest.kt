@@ -11,18 +11,15 @@ class AdminAppTest {
     @get:Rule val composeRule = createComposeRule()
 
     @Test
-    fun adminPreviewRequiresDemoGateAndOpensDashboard() {
-        composeRule.setContent { AdminApp(onWorkspaceChange = {}) }
-        composeRule.onNodeWithText("Local demo access").assertIsDisplayed()
-        composeRule.onNodeWithText("Sign in to admin preview").performClick()
+    fun authenticatedAdminWorkspaceOpensDashboard() {
+        composeRule.setContent { AdminApp(onLogout = {}) }
         composeRule.onNodeWithText("Platform overview").assertIsDisplayed()
         composeRule.onNodeWithText("LOCAL DEMO").assertIsDisplayed()
     }
 
     @Test
     fun adminNavigationOpensSettingsAndAccount() {
-        composeRule.setContent { AdminApp(onWorkspaceChange = {}) }
-        composeRule.onNodeWithText("Sign in to admin preview").performClick()
+        composeRule.setContent { AdminApp(onLogout = {}) }
         composeRule.onNodeWithText("More").performClick()
         composeRule.onNodeWithText("Settings").performClick()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()

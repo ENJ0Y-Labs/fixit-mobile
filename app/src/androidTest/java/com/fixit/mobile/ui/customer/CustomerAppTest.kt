@@ -16,7 +16,7 @@ class CustomerAppTest {
     fun customerCanOpenMarketplaceSearchFromHome() {
         composeRule.setContent {
             FixItTheme {
-                CustomerApp(onWorkspaceChange = {})
+                CustomerApp(onWorkspaceChange = {}, onLogout = {})
             }
         }
 
@@ -29,7 +29,7 @@ class CustomerAppTest {
     fun customerCanSeeJobFormValidation() {
         composeRule.setContent {
             FixItTheme {
-                CustomerApp(onWorkspaceChange = {})
+                CustomerApp(onWorkspaceChange = {}, onLogout = {})
             }
         }
 
@@ -42,7 +42,7 @@ class CustomerAppTest {
     fun customerCanOpenMyJobsTab() {
         composeRule.setContent {
             FixItTheme {
-                CustomerApp(onWorkspaceChange = {})
+                CustomerApp(onWorkspaceChange = {}, onLogout = {})
             }
         }
 

@@ -50,66 +50,10 @@ private fun sectionIcon(label: String) = when (label) {
 }
 
 @Composable
-fun AdminApp(onWorkspaceChange: (Workspace) -> Unit) {
-    var authenticated by remember { mutableStateOf(false) }
-    var email by remember { mutableStateOf("admin@fixit.local") }
-    var password by remember { mutableStateOf("FixitDemo123!") }
-    var loginError by remember { mutableStateOf(false) }
-
-    if (!authenticated) {
-        AdminDemoGate(
-            email = email,
-            onEmailChange = { email = it },
-            password = password,
-            onPasswordChange = { password = it },
-            error = loginError,
-            onLogin = {
-                if (email.trim().equals("admin@fixit.local", true) && password == "FixitDemo123!") {
-                    authenticated = true
-                    loginError = false
-                } else loginError = true
-            },
-            onExit = { onWorkspaceChange(Workspace.CUSTOMER) }
-        )
-    } else {
-        AdminWorkspace(onWorkspaceChange = onWorkspaceChange, onLogout = { authenticated = false })
-    }
+fun AdminApp(onLogout: () -> Unit) {
+    AdminWorkspace(onWorkspaceChange = {}, onLogout = onLogout)
 }
 
-@Composable
-private fun AdminDemoGate(
-    email: String,
-    onEmailChange: (String) -> Unit,
-    password: String,
-    onPasswordChange: (String) -> Unit,
-    error: Boolean,
-    onLogin: () -> Unit,
-    onExit: () -> Unit
-) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("FIXIT", color = FixItPrimary, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(10.dp))
-        Text("Admin access", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = FixItInk)
-        Text("Sign in to open the administration preview.", color = FixItMuted)
-        Spacer(Modifier.height(20.dp))
-        FixItCard {
-            Text("Local demo access", fontWeight = FontWeight.SemiBold)
-            Text("This is a demonstration gate only. It does not authenticate with a server or protect production admin operations.", color = FixItMuted, style = MaterialTheme.typography.bodySmall)
-            FixItTextField(value = email, onValueChange = onEmailChange, label = "Demo email")
-            OutlinedTextField(value = password, onValueChange = onPasswordChange, label = { Text("Demo password") }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation())
-            if (error) Text("The demo email or password is incorrect.", color = FixItDanger)
-            FixItPrimaryButton("Sign in to admin preview", onLogin, Modifier.fillMaxWidth())
-            Text("Demo credentials are prefilled for local preview.", color = FixItMuted, style = MaterialTheme.typography.labelSmall)
-        }
-        Spacer(Modifier.height(12.dp))
-        FixItSecondaryButton("Return to customer app", onExit, Modifier.fillMaxWidth())
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AdminWorkspace(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
     var page by remember { mutableStateOf("Dashboard") }
@@ -142,9 +86,7 @@ private fun AdminWorkspace(onWorkspaceChange: (Workspace) -> Unit, onLogout: () 
                 title = "FixIt Admin",
                 subtitle = "DEMO ADMINISTRATION",
                 actions = {
-                    IconButton(onClick = { onWorkspaceChange(Workspace.CUSTOMER) }) {
-                        Icon(Icons.Default.HomeWork, contentDescription = "Exit admin workspace")
-                    }
+                    TextButton(onClick = onLogout) { Text("Sign out") }
                 }
             )
         },

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -76,7 +77,7 @@ import com.fixit.mobile.ui.theme.FixItSurface
 private val mainTabs = listOf("Home", "Search", "My Jobs", "Account")
 
 @Composable
-fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit) {
+fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit, onLogout: () -> Unit) {
     val jobs = remember { mutableStateListOf<CustomerJob>().apply { addAll(CustomerDemoData.jobs) } }
     var page by remember { mutableStateOf("Home") }
     var query by remember { mutableStateOf("") }
@@ -120,7 +121,7 @@ fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit) {
                     }) { Icon(Icons.Default.ArrowBack, contentDescription = "Go back") }
                 },
                 actions = {
-                    BoxMenu(showWorkspaceMenu, { showWorkspaceMenu = it }, onWorkspaceChange)
+                    BoxMenu(showWorkspaceMenu, { showWorkspaceMenu = it }, onLogout)
                 }
             )
         },
@@ -230,18 +231,8 @@ fun CustomerApp(onWorkspaceChange: (Workspace) -> Unit) {
 }
 
 @Composable
-private fun BoxMenu(expanded: Boolean, onExpanded: (Boolean) -> Unit, onWorkspaceChange: (Workspace) -> Unit) {
-    androidx.compose.foundation.layout.Box {
-        IconButton(onClick = { onExpanded(true) }) { Icon(Icons.Default.AccountCircle, contentDescription = "Switch workspace") }
-        androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { onExpanded(false) }) {
-            Workspace.entries.forEach { workspace ->
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text("${workspace.label} workspace") },
-                    onClick = { onExpanded(false); onWorkspaceChange(workspace) }
-                )
-            }
-        }
-    }
+private fun BoxMenu(expanded: Boolean, onExpanded: (Boolean) -> Unit, onLogout: () -> Unit) {
+    IconButton(onClick = onLogout) { Icon(Icons.Default.Logout, contentDescription = "Sign out") }
 }
 
 @Composable
