@@ -7,9 +7,11 @@ import com.fixit.mobile.data.remote.apiCall
 import com.google.gson.JsonObject
 
 class AuthRepository(
-    private val api: FixItApi = FixItNetwork.api,
+    private val apiOverride: FixItApi? = null,
     private val clearSession: () -> Unit = { FixItNetwork.sessionCookieJar.clear() }
 ) {
+    private val api get() = apiOverride ?: FixItNetwork.api
+
     suspend fun register(name: String, email: String, phone: String?, password: String, role: String) =
         apiCall { api.register(JsonObject().apply {
             addProperty("name", name); addProperty("email", email)
