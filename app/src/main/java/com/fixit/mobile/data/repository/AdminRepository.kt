@@ -1,11 +1,11 @@
 package com.fixit.mobile.data.repository
 
+import com.fixit.mobile.data.remote.FixItApi
 import com.fixit.mobile.data.remote.FixItNetwork
 import com.fixit.mobile.data.remote.apiCall
 import com.google.gson.JsonObject
 
-class AdminRepository {
-    private val api get() = FixItNetwork.api
+class AdminRepository(private val api: FixItApi = FixItNetwork.api) {
     suspend fun notifications(query: Map<String, String> = emptyMap()) = apiCall { api.adminNotifications(query) }
     suspend fun markNotificationRead(id: String, read: Boolean = true) = apiCall {
         api.updateAdminNotification(id, JsonObject().apply { addProperty("read", read) })
