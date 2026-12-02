@@ -3,8 +3,6 @@ package com.fixit.mobile.data.remote
 import android.content.Context
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import com.fixit.mobile.BuildConfig
-import okhttp3.Cookie
-import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -19,24 +17,6 @@ object ApiConfig {
         (parsed.scheme == "http" || parsed.scheme == "https") &&
             !parsed.host.isNullOrBlank() && parsed.path.orEmpty().contains("/api/v1/")
     }.getOrDefault(false)
-}
-
-class InMemorySessionCookieJar : CookieJar {
-    private val cookies = mutableMapOf<String, Cookie>()
-    @Synchronized override fun saveFromResponse(url: HttpUrl, newCookies: List<Cookie>) {
-        newCookies.forEach { cookie ->
-            val key = cookie.domain + "|" + cookie.path + "|" + cookie.name
-            if (cookie.expiresAt <= System.currentTimeMillis()) cookies.remove(key) else cookies[key] = cookie
-        }
-    }
-    @Synchronized override fun loadForRequest(url: HttpUrl): List<Cookie> {
-        cookies.entries.removeAll { it.value.expiresAt <= System.currentTimeMillis() }
-        return cookies.values.filter { it.matches(url) }
-    }
-    @Synchronized fun csrfToken(url: HttpUrl): String? =
-        cookies.values.firstOrNull { it.name == "fixit_csrf" && it.matches(url) }?.value
-
-    @Synchronized fun clear() = cookies.clear()
 }
 
 class CsrfHeaderInterceptor(
