@@ -20,6 +20,10 @@ jobs:
           gradle-version: "8.13"
       - name: Run unit tests and assemble debug APK
         run: gradle :app:testDebugUnitTest :app:assembleDebug
+      - name: Verify HTTPS production release configuration
+        env:
+          FIXIT_API_BASE_URL: https://api.fixit.example/api/v1/
+        run: gradle :app:assembleRelease
       - name: Rename debug APK with app version
         id: version
         shell: bash
