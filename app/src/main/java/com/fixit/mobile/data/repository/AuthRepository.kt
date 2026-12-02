@@ -1,12 +1,15 @@
 package com.fixit.mobile.data.repository
 
 import com.fixit.mobile.data.remote.ApiResult
+import com.fixit.mobile.data.remote.FixItApi
 import com.fixit.mobile.data.remote.FixItNetwork
 import com.fixit.mobile.data.remote.apiCall
 import com.google.gson.JsonObject
 
-class AuthRepository {
-    private val api get() = FixItNetwork.api
+class AuthRepository(
+    private val api: FixItApi = FixItNetwork.api,
+    private val clearSession: () -> Unit = { FixItNetwork.sessionCookieJar.clear() }
+) {
     suspend fun register(name: String, email: String, phone: String?, password: String, role: String) =
         apiCall { api.register(JsonObject().apply {
             addProperty("name", name); addProperty("email", email)
@@ -19,7 +22,7 @@ class AuthRepository {
     suspend fun currentUser() = apiCall { api.currentUser() }
     suspend fun logout(): ApiResult<JsonObject> {
         return try { apiCall { api.logout() } }
-        finally { FixItNetwork.sessionCookieJar.clear() }
+        finally { clearSession() }
     }
     suspend fun forgotPassword(email: String) = apiCall { api.forgotPassword(JsonObject().apply { addProperty("email", email) }) }
     suspend fun resetPassword(token: String, password: String) = apiCall { api.resetPassword(JsonObject().apply {
