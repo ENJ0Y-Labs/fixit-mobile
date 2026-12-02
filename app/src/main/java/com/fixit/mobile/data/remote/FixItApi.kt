@@ -22,6 +22,7 @@ interface FixItApi {
         @Part("purpose") purpose: RequestBody,
         @Part("jobId") jobId: RequestBody? = null
     ): Response<JsonObject>
+    @GET("uploads") suspend fun listUploads(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
     @Streaming @GET("uploads/{id}") suspend fun downloadPrivateUpload(@Path("id") id: String): Response<ResponseBody>
     @Streaming @GET("public/uploads/{id}") suspend fun downloadPublicProfileImage(@Path("id") id: String): Response<ResponseBody>
 
@@ -88,6 +89,7 @@ interface FixItApi {
     @PATCH("admin/customers/{id}") suspend fun updateAdminCustomer(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
     @GET("admin/providers") suspend fun adminProviders(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
     @GET("admin/providers/{id}") suspend fun adminProvider(@Path("id") id: String): Response<JsonObject>
+    @GET("admin/providers/{providerId}/documents") suspend fun adminProviderDocuments(@Path("providerId") providerId: String): Response<JsonObject>
     @PATCH("admin/providers/{id}") suspend fun updateAdminProvider(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
     @GET("admin/verifications") suspend fun adminVerifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
     @POST("admin/verifications/{id}/decision") suspend fun decideVerification(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
