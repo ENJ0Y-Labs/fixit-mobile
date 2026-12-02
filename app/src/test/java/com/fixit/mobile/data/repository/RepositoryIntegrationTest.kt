@@ -103,7 +103,7 @@ class RepositoryIntegrationTest {
     @Test
     fun providerBidUsesTheProviderJobRouteAndPayload() = runBlocking {
         server.enqueue(jsonResponse("""{"data":{"id":"bid-1"}}"""))
-        val body = JsonObject().apply { addProperty("amount", 2500000); addProperty("message", "Available tomorrow") }
+        val body = JsonObject().apply { addProperty("price", 25000); addProperty("currency", "NGN"); addProperty("message", "Available tomorrow"); addProperty("proposedSchedule", "2026-12-03T10:30") }
 
         val result = ProviderRepository(api).submitBid("job-7", body)
 
@@ -112,21 +112,22 @@ class RepositoryIntegrationTest {
         assertEquals("POST", request.method)
         assertEquals("/api/v1/provider/jobs/job-7/bids", request.path)
         val sent = com.google.gson.JsonParser.parseString(request.body.readUtf8()).asJsonObject
-        assertEquals(2500000, sent.get("amount").asInt)
+        assertEquals(25000, sent.get("price").asInt)
+        assertEquals("NGN", sent.get("currency").asString)
         assertEquals("Available tomorrow", sent.get("message").asString)
     }
 
     @Test
     fun adminVerificationDecisionUsesTheAdminRoute() = runBlocking {
         server.enqueue(jsonResponse("""{"data":{"status":"approved"}}"""))
-        val body = JsonObject().apply { addProperty("decision", "approve") }
+        val body = JsonObject().apply { addProperty("decision", "APPROVED"); addProperty("reason", "Identity reviewed") }
 
-        val result = AdminRepository(api).decideVerification("case-4", body)
+        val result = AdminRepository(api).decideVerification("provider-4", body)
 
         assertTrue(result is ApiResult.Success)
         val request = server.takeRequest()
         assertEquals("POST", request.method)
-        assertEquals("/api/v1/admin/verifications/case-4/decision", request.path)
+        assertEquals("/api/v1/admin/verifications/provider-4/decision", request.path)
     }
 
     @Test
