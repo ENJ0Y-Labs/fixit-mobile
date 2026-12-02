@@ -106,8 +106,12 @@ fun AuthScreen(repository: AuthRepository, initialMessage: String? = null, onAut
                                 when (val result = repository.login(email, password)) {
                                     is ApiResult.Success -> {
                                         val user = parseFixItUser(result.value) ?: error("The server returned an invalid account.")
-                                        require(user.role == role) { "This account belongs to the ${user.role} workspace, not ${role}." }
-                                        onAuthenticated(user)
+                                        if (user.role != role) {
+                                            repository.logout()
+                                            error("This account belongs to the ${user.role} workspace. Select the matching role and sign in again.")
+                                        } else {
+                                            onAuthenticated(user)
+                                        }
                                     }
                                     is ApiResult.Failure -> error(result.error.message)
                                 }

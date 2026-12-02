@@ -36,6 +36,7 @@ class CsrfHeaderInterceptor(
 }
 
 object FixItNetwork {
+    @Volatile var onSessionExpired: (() -> Unit)? = null
     @Volatile private var configuredCookieJar: InMemorySessionCookieJar? = null
     val sessionCookieJar: InMemorySessionCookieJar
         get() = configuredCookieJar ?: synchronized(this) {
@@ -53,8 +54,14 @@ object FixItNetwork {
         OkHttpClient.Builder().cookieJar(sessionCookieJar)
             .addInterceptor(CsrfHeaderInterceptor(sessionCookieJar))
             .addInterceptor { chain ->
-                val response = chain.proceed(chain.request())
-                if (response.code == 401) sessionCookieJar.clear()
+                val request = chain.request()
+                val hadSession = sessionCookieJar.loadForRequest(request.url)
+                    .any { it.name == "fixit_session" }
+                val response = chain.proceed(request)
+                if (response.code == 401 && hadSession) {
+                    sessionCookieJar.clear()
+                    onSessionExpired?.invoke()
+                }
                 response
             }
             .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)

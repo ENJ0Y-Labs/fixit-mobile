@@ -27,6 +27,16 @@ fun FixItApp(context: Context) {
     var checkingSession by remember { mutableStateOf(true) }
     var authMessage by remember { mutableStateOf<String?>(null) }
 
+    DisposableEffect(scope) {
+        FixItNetwork.onSessionExpired = {
+            scope.launch {
+                user = null
+                authMessage = "Your session has expired. Sign in again."
+            }
+        }
+        onDispose { FixItNetwork.onSessionExpired = null }
+    }
+
     LaunchedEffect(Unit) {
         when (val result = authRepository.currentUser()) {
             is ApiResult.Success -> {
