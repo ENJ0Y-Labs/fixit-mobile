@@ -4,7 +4,7 @@ Native Android application for the FixIt marketplace, built with Kotlin and Jetp
 
 ## Current status
 
-- Current app version: `0.7.0` (versionCode `700`).
+- Current app version: `0.7.1` (versionCode `701`).
 - Phase 9/10/11 foundation: JVM tests cover session and CSRF cookie scoping, expiry handling, and explicit session clearing. OkHttp adds CSRF headers to mutations. Release builds now require an HTTPS `FIXIT_API_BASE_URL`; CI checks debug tests/build and compiles the release variant. The versioned debug APK remains a CI artifact.
 
 - Phase 1: Android project foundation and role-separated workspace navigation.
@@ -93,7 +93,7 @@ On Windows PowerShell, run the same Gradle tasks using `gradle :app:assembleDebu
 - Accepted-job status changes are local demonstrations. The customer has not been notified and no real job state has changed.
 - Earnings are illustrative and separated into estimated, agreed and paid categories. No payout, withdrawal or bank-account action is available.
 - Provider messaging is excluded by the source product rules.
-- No provider API endpoint is called. The provider repository documents proposed contracts only, and no backend is deployed.
+- The provider Compose screens still use local fixtures; the repository layer is being aligned with the implemented backend contract, but the screens are not yet wired to it.
 
 ## Customer demo limitations
 
@@ -101,24 +101,24 @@ On Windows PowerShell, run the same Gradle tasks using `gradle :app:assembleDebu
 - New jobs, cancellation, profile edits and reviews remain in local Compose state for the current app session.
 - Payment options are informational only. No card, bank transfer, escrow, or payment-provider operation is performed.
 - Image selection previews a local content URI only. No image is uploaded.
-- No customer API endpoint is called. The source repository's backend contracts are proposed and no backend is deployed.
+- The customer Compose screens still use local fixtures; the repository layer is being aligned with the implemented backend contract, but the screens are not yet wired to it.
 
 ## Admin demo limitations
 
 - Admin records, metrics, verification decisions, account-status changes, job-status changes, support-case status changes, category edits and settings are local session demonstrations only.
 - The admin entry screen uses fixed demo credentials (`admin@fixit.local` / `FixitDemo123!`) solely to preview the interface. This is not production authentication and is not a security boundary.
-- No admin API endpoint is called. The frontend admin routes are proposed contracts, not confirmed live endpoints.
+- The admin Compose screens still use local fixtures; the repository layer is being aligned with the implemented backend contract, but the screens are not yet wired to it.
 - Verification document names are sample metadata; no private documents are attached. Support case controls do not send messages, assign real cases, resolve real disputes or issue refunds.
 - Admin account information is read-only. Password changes, MFA, session management, role changes and audit history require an approved backend authentication contract.
 - Backend authorization must protect every admin operation. Hiding screens or requiring a local demo password does not secure admin data.
 
 ## Backend integration boundary
 
-The FastAPI backend is implemented in [fixit-backend](https://github.com/ENJ0Y-Labs/fixit-backend), and the mobile transport uses its session cookie and CSRF contract. A production API URL has not been assumed or committed. Existing Compose screens remain on demo fixtures until each screen is migrated and verified against the running service. Cookie expiry, request/response fields, money units, pagination, upload rules, and admin permissions must remain aligned with the backend contract. Release builds now require an explicit HTTPS API base URL; see [DEPLOYMENT.md](./DEPLOYMENT.md).
+The FastAPI backend is implemented in [fixit-backend](https://github.com/ENJ0Y-Labs/fixit-backend). Mobile uses its session-cookie and CSRF contract. A production API URL has not been assumed or committed. Existing Compose screens remain on demo fixtures until each screen is migrated and verified against a running deployment. Cookie expiry, request/response fields, money units, pagination, upload rules, and admin permissions must remain aligned with the backend contract. Release builds now require an explicit HTTPS API base URL; see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 The frontend engineering guide excludes customer/provider messaging and inboxes, so those workflows remain excluded from mobile.
 
 
 ## Phase 8 API contract
 
-The API interface now declares customer/provider notification feeds and read-state updates, multipart profile/document/job-image uploads, private upload downloads, and public provider avatar downloads. These are transport declarations only: Compose screens still use demo fixtures until dedicated ViewModels and screens are migrated and verified against a running backend. Provider documents and private job files must never be treated as public URLs. The app version for this phase is 0.6.0 (versionCode 600); CI names the APK artifact from `versionName`.
+The API interface now declares customer/provider notification feeds and read-state updates, multipart profile/document/job-image uploads, private upload downloads, and public provider avatar downloads. These are transport declarations only: Compose screens still use demo fixtures until dedicated ViewModels and screens are migrated and verified against a running backend. Provider documents and private job files must never be treated as public URLs. The current app version is 0.7.1 (versionCode 701); CI names the APK artifact from `versionName`.
