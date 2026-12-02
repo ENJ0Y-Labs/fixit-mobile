@@ -4,15 +4,15 @@ Native Android application for the FixIt marketplace, built with Kotlin and Jetp
 
 ## Current status
 
-- Current app version: `0.6.1` (versionCode `601`).
-- Phase 9 quality checks: JVM tests cover session-cookie host/path scoping, expiry handling, and explicit session clearing. CI runs `gradle :app:testDebugUnitTest :app:assembleDebug` and publishes the versioned debug APK artifact.
+- Current app version: `0.6.2` (versionCode `602`).
+- Phase 9/10 transport checks: JVM tests cover session and CSRF cookie host/path scoping, expiry handling, and explicit session clearing. OkHttp now adds the session CSRF token as `X-CSRF-Token` to non-safe requests. CI runs `gradle :app:testDebugUnitTest :app:assembleDebug` and publishes the versioned debug APK artifact.
 
 - Phase 1: Android project foundation and role-separated workspace navigation.
 - Phase 2: Shared native design system and reusable Compose components.
 - Phase 3: Native customer marketplace and customer workflows, using isolated local demonstration data.
 - Phase 4: Native provider dashboard, profile, services, availability, job discovery, quotes, accepted-job progress, earnings, reviews and settings.
 - Phase 5: Native admin dashboard, customer/provider directories, verification queue, job oversight, disputes/support, categories, analytics, settings and read-only admin account.
-- Phase 6 foundation: Retrofit/OkHttp transport, route declarations, auth/customer/provider/admin repositories, cookie handling, timeout configuration, and normalized API errors. Phase 8 adds notification read/feed and multipart upload/download route declarations. See [BACKEND_INTEGRATION.md](./BACKEND_INTEGRATION.md).
+- Phase 6 foundation: Retrofit/OkHttp transport, route declarations, auth/customer/provider/admin repositories, cookie handling, timeout configuration, and normalized API errors. Phase 8 adds notification read/feed and multipart upload/download route declarations. Phase 10 transport groundwork adds automatic CSRF headers for authenticated mutations. See [BACKEND_INTEGRATION.md](./BACKEND_INTEGRATION.md).
 
 The customer, provider and admin workspaces still use local demonstration records. The Phase 6 repositories are available, but the Compose screens have not yet been migrated to remote data. Provider messaging is excluded because the source frontend's root engineering guide explicitly excludes in-app chat and inbox workflows for both customers and providers.
 
@@ -110,7 +110,7 @@ On Windows PowerShell, run the same Gradle tasks using `gradle :app:assembleDebu
 
 ## Backend integration boundary
 
-The routes in the frontend repository are proposed contracts, not a deployed API or OpenAPI schema. The mobile transport and repositories map to those proposed routes, but existing Compose screens remain on demo fixtures until each screen is migrated and verified against a running service. The default emulator URL is a local development target, not a deployed backend. Cookie expiry, CSRF behavior, request/response fields, money units, pagination, upload rules, and admin permissions still require backend confirmation.
+The routes in the frontend repository are proposed contracts, not a deployed API or OpenAPI schema. The mobile transport and repositories map to those proposed routes, but existing Compose screens remain on demo fixtures until each screen is migrated and verified against a running service. The default emulator URL is a local development target, not a deployed backend. Cookie expiry, request/response fields, money units, pagination, upload rules, and admin permissions must remain aligned with the backend contract. The transport now uses the backend's `fixit_csrf` cookie to populate `X-CSRF-Token` on mutations; the Compose screens still need a separate remote-data migration.
 
 The frontend engineering guide excludes customer/provider messaging and inboxes, so those workflows remain excluded from mobile.
 
