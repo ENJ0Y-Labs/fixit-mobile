@@ -35,6 +35,23 @@ class CsrfHeaderInterceptor(
     }
 }
 
+class SessionExpiryInterceptor(
+    private val sessionCookieJar: InMemorySessionCookieJar,
+    private val onSessionExpired: () -> Unit
+) : okhttp3.Interceptor {
+    override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+        val request = chain.request()
+        val isCredentialEntry = request.url.encodedPath.endsWith("/auth/login") ||
+            request.url.encodedPath.endsWith("/auth/register")
+        val response = chain.proceed(request)
+        if (response.code == 401 && !isCredentialEntry) {
+            sessionCookieJar.clear()
+            onSessionExpired()
+        }
+        return response
+    }
+}
+
 object FixItNetwork {
     @Volatile var onSessionExpired: (() -> Unit)? = null
     @Volatile private var configuredCookieJar: InMemorySessionCookieJar? = null
@@ -53,17 +70,7 @@ object FixItNetwork {
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder().cookieJar(sessionCookieJar)
             .addInterceptor(CsrfHeaderInterceptor(sessionCookieJar))
-            .addInterceptor { chain ->
-                val request = chain.request()
-                val isCredentialEntry = request.url.encodedPath.endsWith("/auth/login") ||
-                    request.url.encodedPath.endsWith("/auth/register")
-                val response = chain.proceed(request)
-                if (response.code == 401 && !isCredentialEntry) {
-                    sessionCookieJar.clear()
-                    onSessionExpired?.invoke()
-                }
-                response
-            }
+            .addInterceptor(SessionExpiryInterceptor(sessionCookieJar) { onSessionExpired?.invoke() })
             .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true).build()

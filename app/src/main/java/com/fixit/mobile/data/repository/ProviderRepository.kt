@@ -1,11 +1,12 @@
 package com.fixit.mobile.data.repository
 
+import com.fixit.mobile.data.remote.FixItApi
 import com.fixit.mobile.data.remote.FixItNetwork
 import com.fixit.mobile.data.remote.apiCall
 import com.google.gson.JsonObject
 
-class ProviderRepository {
-    private val api get() = FixItNetwork.api
+class ProviderRepository(private val apiOverride: FixItApi? = null) {
+    private val api get() = apiOverride ?: FixItNetwork.api
     suspend fun profile() = apiCall { api.providerProfile() }
     suspend fun updateProfile(body: JsonObject) = apiCall { api.updateProviderProfile(body) }
     suspend fun services() = apiCall { api.providerServices() }
