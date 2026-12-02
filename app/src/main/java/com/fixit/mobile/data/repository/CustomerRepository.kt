@@ -21,11 +21,12 @@ class CustomerRepository {
     suspend fun bids(jobId: String) = apiCall { api.customerJobBids(jobId) }
     suspend fun acceptBid(jobId: String, bidId: String) = apiCall { api.acceptBid(jobId, bidId) }
     suspend fun notifications(query: Map<String, String> = emptyMap()) = apiCall { api.customerNotifications(query) }
-    suspend fun markNotificationRead(id: String) = apiCall { api.updateCustomerNotification(id, JsonObject().apply { addProperty("read", true) }) }
+    suspend fun markNotificationRead(id: String, read: Boolean = true) = apiCall {
+        api.updateCustomerNotification(id, JsonObject().apply { addProperty("read", read) })
+    }
     suspend fun reviewJob(id: String, body: JsonObject) = apiCall { api.reviewJob(id, body) }
-    suspend fun payments(query: Map<String, String> = emptyMap()) = apiCall { api.customerPayments(query) }
-    suspend fun createPaymentIntent(id: String, body: JsonObject) = apiCall { api.createPaymentIntent(id, body) }
-    suspend fun payment(id: String) = apiCall { api.customerPayment(id) }
+    /** Placeholder only: the backend currently responds with PAYMENT_PROVIDER_UNCONFIGURED (503). */
+    suspend fun requestPaymentIntent(id: String) = apiCall { api.createPaymentIntent(id) }
     suspend fun favorites() = apiCall { api.customerFavorites() }
     suspend fun addFavorite(id: String) = apiCall { api.addFavorite(id) }
     suspend fun removeFavorite(id: String) = apiCall { api.removeFavorite(id) }

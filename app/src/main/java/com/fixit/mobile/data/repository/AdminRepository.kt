@@ -6,12 +6,17 @@ import com.google.gson.JsonObject
 
 class AdminRepository {
     private val api get() = FixItNetwork.api
+    suspend fun notifications(query: Map<String, String> = emptyMap()) = apiCall { api.adminNotifications(query) }
+    suspend fun markNotificationRead(id: String, read: Boolean = true) = apiCall {
+        api.updateAdminNotification(id, JsonObject().apply { addProperty("read", read) })
+    }
     suspend fun dashboard(query: Map<String, String> = emptyMap()) = apiCall { api.adminDashboard(query) }
     suspend fun customers(query: Map<String, String> = emptyMap()) = apiCall { api.adminCustomers(query) }
     suspend fun customer(id: String) = apiCall { api.adminCustomer(id) }
     suspend fun updateCustomer(id: String, body: JsonObject) = apiCall { api.updateAdminCustomer(id, body) }
     suspend fun providers(query: Map<String, String> = emptyMap()) = apiCall { api.adminProviders(query) }
     suspend fun provider(id: String) = apiCall { api.adminProvider(id) }
+    suspend fun providerDocuments(id: String) = apiCall { api.adminProviderDocuments(id) }
     suspend fun updateProvider(id: String, body: JsonObject) = apiCall { api.updateAdminProvider(id, body) }
     suspend fun verifications(query: Map<String, String> = emptyMap()) = apiCall { api.adminVerifications(query) }
     suspend fun decideVerification(id: String, body: JsonObject) = apiCall { api.decideVerification(id, body) }

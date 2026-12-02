@@ -1,49 +1,53 @@
 # Phase 6: Mobile backend integration
 
-The Android app has a Retrofit/OkHttp client mapped to the proposed FixIt v1 endpoint catalogue in the frontend repository README.
+The source of truth for mobile API behavior is the implemented FastAPI service in [fixit-backend](https://github.com/ENJ0Y-Labs/fixit-backend), not the frontend prototype's proposed route catalogue.
 
 ## API base URL
 
-The frontend contract documents http://localhost:8000/api/v1 for local development. Android emulators reach the host machine through 10.0.2.2, so the default is http://10.0.2.2:8000/api/v1/.
+For the Android emulator, the development default is `http://10.0.2.2:8000/api/v1/`. Override it with the Gradle property or environment variable `FIXIT_API_BASE_URL`. Physical devices must use a reachable LAN address or HTTPS deployment URL. Release builds require an explicitly configured HTTPS URL ending in `/api/v1/`.
 
-Override this with a Gradle property or environment variable named FIXIT_API_BASE_URL. For example, put FIXIT_API_BASE_URL=https://your-api-host.example/api/v1/ in your user-level Gradle properties. Do not commit private values. Use HTTPS for deployed environments.
+Do not commit private deployment URLs, credentials, or secrets.
 
-## Implemented
+## Backend contract currently implemented
 
-- Retrofit service declarations for shared authentication, public marketplace, customer, provider, admin, and optional upload routes.
-- OkHttp session cookie handling for server-issued cookies.
-- Connection, read, write, and total call timeouts.
-- Coroutine-friendly API results with normalized network and HTTP errors.
-- Separate authentication, customer, provider, and admin repositories.
-- Flexible JSON payloads while the backend schema remains undocumented.
-- Cursor/limit support for customer job pagination and query maps for list filters.
-- No fake-success fallback when the network is unavailable.
+The Retrofit service maps to documented and implemented routes for:
 
-## Contract gaps
+- Authentication: registration, login, current session, logout, password recovery/reset, and email verification.
+- Public marketplace: categories, services, provider directory, provider details, and public provider reviews.
+- Customer: profile, jobs, bids, bid acceptance, reviews, favorites, and notifications.
+- Provider: profile, service listings, availability, job discovery, bids, accepted-job progress, earnings, reviews, and notifications.
+- Admin: dashboard, customer/provider operations, verification decisions, jobs, disputes, support-case operations, categories, analytics, settings, audit events, notifications, and provider-document metadata.
+- Uploads: multipart upload, authorized listing, private download, and the restricted active-provider-avatar download route.
 
-The backend now implements the role-scoped API routes in the backend repository. The exact production deployment URL is configured at build time; keep payload fields, response envelopes, status enums, pagination, money units, upload field names/limits, cookie expiry, CSRF protection, and admin authorization aligned with the backend's published API contract.
+Successful responses use a `data` envelope. FastAPI errors use `detail.code` and `detail.message`. Cursor values are opaque. Currency request/display values are NGN while persisted money is integer kobo.
 
-The frontend engineering guide excludes customer/provider messaging and inbox UI. Messaging has therefore not been added to the mobile app even though message routes appear in the proposed catalogue. That product rule must be explicitly changed before implementation.
+## Authentication and security
 
-## Current limitation
+The backend issues an HttpOnly `fixit_session` cookie and a readable `fixit_csrf` cookie. OkHttp's cookie jar scopes cookies by host/path, removes expired cookies, and the CSRF interceptor adds `X-CSRF-Token` to state-changing requests when a CSRF cookie exists. Do not replace this with bearer tokens or expose the session cookie to application UI code.
 
-The repositories are ready for ViewModels and screens to consume, but existing Compose screens still use local demo fixtures. This commit establishes the transport and repository foundation; it does not claim that screens are fully switched to a backend that does not yet exist. Requests to the default local URL fail clearly if no API is running.
+The cookie jar is currently in-memory. A process restart therefore requires the user to authenticate again; secure persisted session-cookie storage is not yet implemented. Logout clears the in-memory cookie jar after the server confirms logout.
+
+## Explicitly unsupported backend behavior
+
+- Payment-intent initialization is a fail-closed placeholder and returns `PAYMENT_PROVIDER_UNCONFIGURED` (HTTP 503). It is not a checkout flow.
+- Payment listing/status, escrow, refunds, commissions, payouts, and withdrawals are not implemented.
+- Customer/provider chat and messaging are excluded by the frontend product rules.
+- Provider settings/dashboard endpoints are not part of the backend contract; provider profile, services, availability, jobs, earnings, and reviews are the supported surfaces.
+
+The Retrofit declarations and repositories must not expose unsupported routes as if they were live features.
+
+## Current implementation boundary
+
+The app has Retrofit/OkHttp transport, session-cookie and CSRF handling, repositories for the role APIs, upload/notification declarations, and normalized API result handling. The repositories are not the same as a completed integration: customer, provider, and admin Compose screens still render local demo fixtures. Their user actions do not yet call the repositories, and demo mutations do not persist to the backend.
+
+The remaining Phase 6 work is to introduce screen-scoped ViewModels and UI state, connect each supported workflow to repository calls, replace demo fixtures screen-by-screen, implement upload selection/progress and private file handling, and validate the flows against a running backend deployment. Keep demo mode visibly separate from remote mode until each screen has completed that migration.
 
 ## Verification
 
-Run ./gradlew testDebugUnitTest and ./gradlew assembleDebug. Then verify authentication, customer jobs/bids/payments/reviews, provider profile/services/availability/bids/progress/earnings, admin operations, pagination, and uploads against a service implementing the proposed contract.
+Run:
 
+```bash
+gradle :app:testDebugUnitTest :app:assembleDebug
+```
 
-## Phase 8: notifications and uploads
-
-The backend now implements these role-scoped notification routes:
-
-- `GET /customer/me/notifications` and `PATCH /customer/me/notifications/{id}`
-- `GET /provider/me/notifications` and `PATCH /provider/me/notifications/{id}`
-- `GET /admin/me/notifications` and `PATCH /admin/me/notifications/{id}`
-
-The notification payload includes `items`, `unreadCount`, `read`, `createdAt`, and an `emailStatus` field. Current events are new bid, accepted bid, job completed, and new review. Email delivery is through Mailgun; in-app notifications persist independently of email delivery.
-
-Multipart uploads use `POST /uploads` with parts `file`, `purpose`, and optional `jobId`. Supported purposes are `PROFILE_IMAGE`, `PROVIDER_DOCUMENT`, and `JOB_IMAGE`. The backend validates file signatures and enforces a 10 MiB limit and ownership rules. Private file retrieval uses `GET /uploads/{id}`; the public image route is restricted to a provider's currently selected active avatar. Use the Retrofit upload method with the file part named `file`, a `purpose` request body, and optional `jobId` request body. Keep private document downloads authenticated and do not cache them publicly.
-
-These API declarations do not migrate the existing Compose screens from local demo state. Screen/ViewModel integration, upload progress, previews, notification empty/loading/error states, and end-to-end validation remain separate UI work. Backend storage currently uses a private local filesystem path; deployments must mount durable shared storage at the configured path.
+Then run the app against a local backend and verify registration/login/session restoration behavior, role authorization, CRUD operations, cursor pagination, bid acceptance/progress transitions, notification read state, upload permissions, server error handling, and persistence after restarting the app. Do not mark Phase 6 complete until the Compose screens are using remote data and the important mutations are confirmed in the database after an app restart.

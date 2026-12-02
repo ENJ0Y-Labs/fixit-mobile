@@ -22,8 +22,8 @@ class ProviderRepository {
     suspend fun updateJobProgress(id: String, body: JsonObject) = apiCall { api.updateProviderJobProgress(id, body) }
     suspend fun earnings(query: Map<String, String> = emptyMap()) = apiCall { api.providerEarnings(query) }
     suspend fun reviews(query: Map<String, String> = emptyMap()) = apiCall { api.providerReviews(query) }
-    suspend fun settings() = apiCall { api.providerSettings() }
-    suspend fun updateSettings(body: JsonObject) = apiCall { api.updateProviderSettings(body) }
-    suspend fun dashboard() = apiCall { api.providerDashboard() }
     suspend fun notifications(query: Map<String, String> = emptyMap()) = apiCall { api.providerNotifications(query) }
+    suspend fun markNotificationRead(id: String, read: Boolean = true) = apiCall {
+        api.updateProviderNotification(id, JsonObject().apply { addProperty("read", read) })
+    }
 }
