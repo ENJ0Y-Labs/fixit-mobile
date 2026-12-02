@@ -3,11 +3,28 @@ package com.fixit.mobile.data.remote
 import com.google.gson.JsonObject
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
 
-/** Routes mirror the proposed FixIt v1 catalogue in fixit-frontend/README.md. */
+/** Routes mirror the implemented FixIt v1 API contract. */
 interface FixItApi {
+    // Notifications
+    @GET("customer/me/notifications") suspend fun customerNotifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @PATCH("customer/me/notifications/{id}") suspend fun updateCustomerNotification(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+    @GET("provider/me/notifications") suspend fun providerNotifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
+    @PATCH("provider/me/notifications/{id}") suspend fun updateProviderNotification(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
+
+    // Multipart uploads. The backend enforces ownership, purpose, file signatures and size.
+    @Multipart @POST("uploads")
+    suspend fun upload(
+        @Part file: MultipartBody.Part,
+        @Part("purpose") purpose: RequestBody,
+        @Part("jobId") jobId: RequestBody? = null
+    ): Response<JsonObject>
+    @Streaming @GET("uploads/{id}") suspend fun downloadPrivateUpload(@Path("id") id: String): Response<ResponseBody>
+    @Streaming @GET("public/uploads/{id}") suspend fun downloadPublicProfileImage(@Path("id") id: String): Response<ResponseBody>
+
     // Authentication
     @POST("auth/register") suspend fun register(@Body body: JsonObject): Response<JsonObject>
     @POST("auth/login") suspend fun login(@Body body: JsonObject): Response<JsonObject>
@@ -35,8 +52,6 @@ interface FixItApi {
     @POST("customer/me/jobs/{id}/cancel") suspend fun cancelCustomerJob(@Path("id") id: String, @Body body: JsonObject = JsonObject()): Response<JsonObject>
     @GET("customer/me/jobs/{id}/bids") suspend fun customerJobBids(@Path("id") id: String): Response<JsonObject>
     @POST("customer/me/jobs/{jobId}/bids/{bidId}/accept") suspend fun acceptBid(@Path("jobId") jobId: String, @Path("bidId") bidId: String): Response<JsonObject>
-    @GET("customer/me/notifications") suspend fun customerNotifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
-    @PATCH("customer/me/notifications/{id}") suspend fun updateCustomerNotification(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
     @POST("customer/me/jobs/{id}/review") suspend fun reviewJob(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
     @GET("customer/me/payments") suspend fun customerPayments(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
     @POST("customer/me/jobs/{id}/payment-intents") suspend fun createPaymentIntent(@Path("id") id: String, @Body body: JsonObject): Response<JsonObject>
@@ -65,7 +80,6 @@ interface FixItApi {
     @GET("provider/me/settings") suspend fun providerSettings(): Response<JsonObject>
     @PATCH("provider/me/settings") suspend fun updateProviderSettings(@Body body: JsonObject): Response<JsonObject>
     @GET("provider/me/dashboard") suspend fun providerDashboard(): Response<JsonObject>
-    @GET("provider/me/notifications") suspend fun providerNotifications(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
 
     // Admin
     @GET("admin/dashboard") suspend fun adminDashboard(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
@@ -93,9 +107,4 @@ interface FixItApi {
     @GET("admin/settings") suspend fun adminSettings(): Response<JsonObject>
     @PATCH("admin/settings") suspend fun updateAdminSettings(@Body body: JsonObject): Response<JsonObject>
     @GET("admin/audit-events") suspend fun adminAuditEvents(@QueryMap query: Map<String, String> = emptyMap()): Response<JsonObject>
-
-    // Upload field names and constraints remain subject to backend confirmation.
-    @Multipart @POST("uploads")
-    suspend fun upload(@Part file: MultipartBody.Part, @PartMap fields: Map<String, @JvmSuppressWildcards RequestBody> = emptyMap()): Response<JsonObject>
-    @GET("uploads/{id}") suspend fun uploadMetadata(@Path("id") id: String): Response<JsonObject>
 }
