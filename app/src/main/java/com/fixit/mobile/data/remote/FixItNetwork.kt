@@ -55,10 +55,10 @@ object FixItNetwork {
             .addInterceptor(CsrfHeaderInterceptor(sessionCookieJar))
             .addInterceptor { chain ->
                 val request = chain.request()
-                val hadSession = sessionCookieJar.loadForRequest(request.url)
-                    .any { it.name == "fixit_session" }
+                val isCredentialEntry = request.url.encodedPath.endsWith("/auth/login") ||
+                    request.url.encodedPath.endsWith("/auth/register")
                 val response = chain.proceed(request)
-                if (response.code == 401 && hadSession) {
+                if (response.code == 401 && !isCredentialEntry) {
                     sessionCookieJar.clear()
                     onSessionExpired?.invoke()
                 }
