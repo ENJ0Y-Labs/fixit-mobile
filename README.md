@@ -4,7 +4,7 @@ Native Android application for the FixIt marketplace, built with Kotlin and Jetp
 
 ## Current status
 
-- Current app version: `0.8.0` (versionCode `800`).
+- Current app version: `0.9.0` (versionCode `900`).
 - Phase 9/10/11 foundation: JVM tests cover session and CSRF cookie scoping, expiry handling, and explicit session clearing. OkHttp adds CSRF headers to mutations. Release builds now require an HTTPS `FIXIT_API_BASE_URL`; CI checks debug tests/build and compiles the release variant. The versioned debug APK remains a CI artifact.
 
 - Phase 1: Android project foundation and role-separated workspace navigation.
@@ -123,7 +123,7 @@ The frontend engineering guide excludes customer/provider messaging and inboxes,
 
 ## Phase 8 API contract
 
-The API interface now declares customer/provider notification feeds and read-state updates, multipart profile/document/job-image uploads, private upload downloads, and public provider avatar downloads. These are transport declarations only: Compose screens still use demo fixtures until dedicated ViewModels and screens are migrated and verified against a running backend. Provider documents and private job files must never be treated as public URLs. The current app version is 0.7.1 (versionCode 701); CI names the APK artifact from `versionName`.
+The API interface now declares customer/provider notification feeds and read-state updates, multipart profile/document/job-image uploads, private upload downloads, and public provider avatar downloads. These are transport declarations only: Compose screens still use demo fixtures until dedicated ViewModels and screens are migrated and verified against a running backend. Provider documents and private job files must never be treated as public URLs. The current app version is 0.9.0 (versionCode 900); CI names the APK artifact from `versionName`. See [QUALITY_ASSURANCE.md](./QUALITY_ASSURANCE.md) for automated coverage and the physical-device release checklist.
 
 
 ## Phase 7 authentication boundary
